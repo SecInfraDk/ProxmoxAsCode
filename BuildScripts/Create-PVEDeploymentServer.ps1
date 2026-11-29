@@ -6,12 +6,6 @@
     50Gb OS Drive
     100GB Data Drive
 
-    Auto Download Server 2025 Eval.
-    https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26100.1742.240906-0331.ge_release_svc_refresh_SERVER_EVAL_x64FRE_en-us.iso
-
-    Auto Download Server 2022 Eval.
-    https://software-static.download.prss.microsoft.com/sg/download/888969d5-f34g-4e03-ac9d-1f9786c66749/SERVER_EVAL_x64FRE_en-us.iso
-
     Auto Download VirtIO Drivers.
     https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/latest-virtio/virtio-win.iso
     
