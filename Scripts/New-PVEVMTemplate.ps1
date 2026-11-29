@@ -171,7 +171,7 @@ Initialize-Disk -Number $VHDDrive.number -PartitionStyle GPT
 
 Get-Partition -DiskNumber $VHDDrive.number | Remove-Partition -Confirm:$false
 
-$VHDXDrive1 = New-Partition -DiskNumber $VHDDrive.number -GptType  "{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}" -AssignDriveLetter -Size 100Mb
+$VHDXDrive1 = New-Partition -DiskNumber $VHDDrive.number -GptType  "{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}" -AssignDriveLetter -Size 200Mb
 $VHDXDrive1 | Format-Volume -FileSystem FAT32 -NewFileSystemLabel System -Confirm:$false | Out-null
 
 $VHDXDrive2 = New-Partition -DiskNumber $VHDDrive.number -GptType "{e3c9e316-0b5c-4db8-817d-f92df00215ae}" -Size 16Mb
@@ -224,9 +224,23 @@ if ($FoundImages.GetType().IsArray) {
 Expand-WindowsImage -ImagePath $SelectedImage.Path -Index $SelectedImage.Index -ApplyPath "$VHDXVolume3\" | Out-Null
 
 
-# Make boot files.
+# Apply BootFiles
 # ------------------------------------------------------------
-& "$VHDXVolume3\Windows\system32\bcdboot.exe" "$VHDXVolume3\Windows" /s "$VHDXVolume1" /f UEFI | Out-Null
+$BCDBoot = "$VHDXVolume3\Windows\System32\bcdboot.exe"
+
+& $BCDBoot "$VHDXVolume3\Windows" /s $VHDXVolume1 /f UEFI
+
+if ($LASTEXITCODE -ne 0) {
+    Write-Warning "Image BCDBoot failed. Trying host BCDBoot..."
+
+    $BCDBoot = "$env:SystemRoot\System32\bcdboot.exe"
+
+    & $BCDBoot "$VHDXVolume3\Windows" /s $VHDXVolume1 /f UEFI
+}
+
+if ($LASTEXITCODE -ne 0) {
+    throw "BCDBoot failed with exit code 0x$('{0:X8}' -f ($LASTEXITCODE -band 0xFFFFFFFFL))"
+}
 
 
 # Find all Server 2025 drivers on all Media drives.
@@ -271,7 +285,7 @@ $AutoLogon = (($Unattended.unattend.settings| ? {$_.pass -eq "oobeSystem"}).comp
 
 Write-Output "-----------------------------------------------------------------"
 Write-Output ""
-Write-Output "Please thake note of default credentials, might be needed for debugging"
+Write-Output "Please take note of default credentials, might be needed for debugging"
 Write-Output ""
 Write-Output "Default Username : $($AutoLogon.Username)"
 Write-Output "Default Password : $($AutoLogon.Password.Value)"
