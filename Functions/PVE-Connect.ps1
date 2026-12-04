@@ -8,7 +8,7 @@ function PVE-Connect {
     Param(
         [string]$Authkey,
         [string]$Hostaddr,
-        [string]$ConfigPath = "C:\SSScripts\Proxmox-Connection.json",
+        [string]$ConfigPath = "C:\Scripts\Proxmox-Connection.json",
         [switch]$IgnoreCertificateErrors
     )
 
